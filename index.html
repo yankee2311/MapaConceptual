@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Conceptual - Estadística</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+    background:#f4f7fb;
+    overflow:hidden;
+}
+
+#viewport{
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+    cursor:grab;
+}
+
+#canvas{
+    position:relative;
+    width:2400px;
+    height:1800px;
+    transform-origin:center center;
+}
+
+svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:1;
+}
+
+.node{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    border-radius:12px;
+    padding:12px 16px;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+    border:2px solid #1e293b;
+    z-index:2;
+    min-width:130px;
+}
+
+.central{
+    background:#0f172a;
+    color:white;
+    font-size:26px;
+    font-weight:bold;
+    min-width:220px;
+}
+
+.primary{
+    background:#2563eb;
+    color:white;
+    font-weight:600;
+}
+
+.secondary{
+    background:#dbeafe;
+    color:#111827;
+}
+
+.detail{
+    background:white;
+    color:#111827;
+}
+
+.link-node{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    background:#fde68a;
+    border:1px solid #d97706;
+    border-radius:8px;
+    padding:4px 8px;
+    font-size:12px;
+    font-weight:bold;
+    z-index:3;
+    white-space:nowrap;
+}
+
+.cross{
+    stroke:#dc2626;
+    stroke-width:3;
+    stroke-dasharray:10 8;
+}
+
+.normal{
+    stroke:#334155;
+    stroke-width:2.5;
+}
+
+.title{
+    position:fixed;
+    top:10px;
+    left:10px;
+    background:white;
+    padding:10px 15px;
+    border-radius:10px;
+    z-index:9999;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
+
+</style>
+</head>
+<body>
+
+<div class="title">
+    <strong>Mapa Conceptual - Estadística</strong><br>
+    Rueda = Zoom | Arrastrar = Mover
+</div>
+
+<div id="viewport">
+    <div id="canvas">
+        <svg id="svg"></svg>
+    </div>
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const svg = document.getElementById("svg");
+
+const nodes = [
+
+{
+id:"estadistica",
+label:"ESTADÍSTICA",
+x:1200,
+y:900,
+type:"central"
+},
+
+{
+id:"desc",
+label:"ESTADÍSTICA<br>DESCRIPTIVA",
+x:650,
+y:900,
+type:"primary"
+},
+
+{
+id:"inf",
+label:"INFERENCIA<br>ESTADÍSTICA",
+x:1750,
+y:900,
+type:"primary"
+},
+
+{
+id:"finDesc",
+label:"Organizar,<br>Resumir y<br>Visualizar Datos",
+x:400,
+y:900,
+type:"secondary"
+},
+
+{
+id:"graf",
+label:"Métodos<br>Gráficos",
+x:500,
+y:500,
+type:"secondary"
+},
+
+{
+id:"num",
+label:"Métodos<br>Numéricos",
+x:500,
+y:1300,
+type:"secondary"
+},
+
+{
+id:"variables",
+label:"Variables y<br>Tipos de Datos",
+x:850,
+y:500,
+type:"secondary"
+},
+
+{
+id:"hist",
+label:"Histogramas",
+x:250,
+y:350,
+type:"detail"
+},
+
+{
+id:"pastel",
+label:"Gráficas de Pastel",
+x:450,
+y:250,
+type:"detail"
+},
+
+{
+id:"ojiva",
+label:"Ojivas",
+x:650,
+y:250,
+type:"detail"
+},
+
+{
+id:"poli",
+label:"Polígonos de<br>Frecuencias",
+x:850,
+y:350,
+type:"detail"
+},
+
+{
+id:"dist",
+label:"Distribuciones de<br>Frecuencia",
+x:250,
+y:1450,
+type:"detail"
+},
+
+{
+id:"tendencia",
+label:"Medidas de<br>Tendencia Central",
+x:500,
+y:1550,
+type:"detail"
+},
+
+{
+id:"dispersion",
+label:"Medidas de<br>Dispersión",
+x:800,
+y:1450,
+type:"detail"
+},
+
+{
+id:"media",
+label:"Media",
+x:350,
+y:1700,
+type:"detail"
+},
+
+{
+id:"mediana",
+label:"Mediana",
+x:500,
+y:1720,
+type:"detail"
+},
+
+{
+id:"moda",
+label:"Moda",
+x:650,
+y:1700,
+type:"detail"
+},
+
+{
+id:"varianza",
+label:"Varianza",
+x:750,
+y:1650,
+type:"detail"
+},
+
+{
+id:"desv",
+label:"Desviación<br>Estándar",
+x:900,
+y:1650,
+type:"detail"
+},
+
+{
+id:"cuali",
+label:"Cualitativos",
+x:1000,
+y:350,
+type:"detail"
+},
+
+{
+id:"cuanti",
+label:"Cuantitativos",
+x:1150,
+y:350,
+type:"detail"
+},
+
+{
+id:"finInf",
+label:"Generalizar,<br>Tomar decisiones<br>y Predecir",
+x:2000,
+y:900,
+type:"secondary"
+},
+
+{
+id:"muestra",
+label:"Muestra<br>Aleatoria",
+x:1800,
+y:500,
+type:"secondary"
+},
+
+{
+id:"tcl",
+label:"Teorema Central<br>del Límite",
+x:2200,
+y:500,
+type:"secondary"
+},
+
+{
+id:"distm",
+label:"Distribuciones<br>Muestrales",
+x:2350,
+y:700,
+type:"secondary"
+},
+
+{
+id:"estimacion",
+label:"Estimación de<br>Parámetros",
+x:1800,
+y:1300,
+type:"secondary"
+},
+
+{
+id:"hipotesis",
+label:"Pruebas de<br>Hipótesis",
+x:2200,
+y:1300,
+type:"secondary"
+},
+
+{
+id:"puntual",
+label:"Puntual",
+x:1700,
+y:1550,
+type:"detail"
+},
+
+{
+id:"ic",
+label:"Intervalos de<br>Confianza",
+x:1900,
+y:1550,
+type:"detail"
+},
+
+{
+id:"hn",
+label:"Hipótesis<br>Nula",
+x:2100,
+y:1600,
+type:"detail"
+},
+
+{
+id:"ha",
+label:"Hipótesis<br>Alternativa",
+x:2300,
+y:1600,
+type:"detail"
+},
+
+{
+id:"reglas",
+label:"Reglas de<br>Decisión",
+x:2200,
+y:1750,
+type:"detail"
+}
+
+];
+
+const links = [
+
+["estadistica","desc","se divide en"],
+["estadistica","inf","se divide en"],
+
+["desc","finDesc","tiene como finalidad"],
+["desc","graf","utiliza"],
+["desc","num","utiliza"],
+["desc","variables","analiza mediante"],
+
+["graf","hist","como"],
+["graf","pastel","como"],
+["graf","ojiva","como"],
+["graf","poli","como"],
+
+["num","dist","incluye"],
+["num","tendencia","incluye"],
+["num","dispersion","incluye"],
+
+["tendencia","media","como"],
+["tendencia","mediana","como"],
+["tendencia","moda","como"],
+
+["dispersion","varianza","como"],
+["dispersion","desv","como"],
+
+["variables","cuali","se clasifican en"],
+["variables","cuanti","se clasifican en"],
+
+["inf","finInf","tiene como finalidad"],
+["inf","muestra","se basa en"],
+["inf","tcl","se fundamenta en"],
+["inf","distm","se fundamenta en"],
+["inf","estimacion","se enfoca en"],
+["inf","hipotesis","se enfoca en"],
+
+["estimacion","puntual","puede ser"],
+["estimacion","ic","puede ser"],
+
+["hipotesis","hn","contrasta"],
+["hipotesis","ha","contra"],
+["hipotesis","reglas","permite establecer"]
+
+];
+
+const crossLinks = [
+
+["muestra","desc","proporciona datos que resume"],
+["tendencia","estimacion","genera estadísticos para"],
+["dispersion","estimacion","genera estadísticos para"]
+
+];
+
+const map = {};
+
+nodes.forEach(n=>{
+    const div=document.createElement("div");
+    div.className=`node ${n.type}`;
+    div.innerHTML=n.label;
+    div.style.left=n.x+"px";
+    div.style.top=n.y+"px";
+    canvas.appendChild(div);
+    map[n.id]=n;
+});
+
+function drawLine(a,b,text,cross=false){
+
+    const n1=map[a];
+    const n2=map[b];
+
+    const line=document.createElementNS(
+        "http://www.w3.org/2000/svg","line"
+    );
+
+    line.setAttribute("x1",n1.x);
+    line.setAttribute("y1",n1.y);
+
+    line.setAttribute("x2",n2.x);
+    line.setAttribute("y2",n2.y);
+
+    line.setAttribute("class",cross?"cross":"normal");
+
+    svg.appendChild(line);
+
+    const label=document.createElement("div");
+    label.className="link-node";
+    label.innerText=text;
+
+    label.style.left=((n1.x+n2.x)/2)+"px";
+    label.style.top=((n1.y+n2.y)/2)+"px";
+
+    canvas.appendChild(label);
+}
+
+links.forEach(l=>drawLine(...l,false));
+crossLinks.forEach(l=>drawLine(...l,true));
+
+let scale=0.8;
+let posX=-250;
+let posY=-250;
+
+function updateTransform(){
+    canvas.style.transform=
+    `translate(${posX}px,${posY}px) scale(${scale})`;
+}
+
+updateTransform();
+
+const viewport=document.getElementById("viewport");
+
+viewport.addEventListener("wheel",(e)=>{
+    e.preventDefault();
+
+    if(e.deltaY<0)
+        scale*=1.08;
+    else
+        scale*=0.92;
+
+    scale=Math.max(.3,Math.min(scale,2.5));
+
+    updateTransform();
+});
+
+let dragging=false;
+let startX,startY;
+
+viewport.addEventListener("mousedown",(e)=>{
+    dragging=true;
+    startX=e.clientX;
+    startY=e.clientY;
+    viewport.style.cursor="grabbing";
+});
+
+window.addEventListener("mouseup",()=>{
+    dragging=false;
+    viewport.style.cursor="grab";
+});
+
+window.addEventListener("mousemove",(e)=>{
+    if(!dragging) return;
+
+    posX += e.clientX-startX;
+    posY += e.clientY-startY;
+
+    startX=e.clientX;
+    startY=e.clientY;
+
+    updateTransform();
+});
+
+</script>
+
+</body>
+</html>
